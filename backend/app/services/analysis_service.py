@@ -38,27 +38,35 @@ class AnalysisService:
         self.cbom_gen = CBOMGenerator()
 
     @staticmethod
-    def _validate_code_path(raw_path: str) -> Path:
+    def _validate_code_path(raw_path: str, allow_temp: bool = False) -> Path:
         """Normalize and validate the scan path to prevent directory traversal."""
         code_path = Path(raw_path).resolve()
+        
+        # 允许临时目录（用于文件上传场景）
+        if allow_temp and str(code_path).startswith("/tmp/"):
+            if not code_path.exists():
+                raise ValueError(f"代码路径不存在: {raw_path}")
+            if not code_path.is_dir():
+                raise ValueError(f"代码路径不是目录: {raw_path}")
+            return code_path
+        
         allowed_root = Path(settings.CODE_SCAN_DIR).resolve()
         if not str(code_path).startswith(str(allowed_root)):
             raise ValueError(
-                f"Code path must be under {settings.CODE_SCAN_DIR}. "
-                "Path traversal is not allowed."
+                f"代码路径必须在 {settings.CODE_SCAN_DIR} 目录下，不允许路径穿越"
             )
         if not code_path.exists():
-            raise ValueError(f"Code path does not exist: {raw_path}")
+            raise ValueError(f"代码路径不存在: {raw_path}")
         if not code_path.is_dir():
-            raise ValueError(f"Code path is not a directory: {raw_path}")
+            raise ValueError(f"代码路径不是目录: {raw_path}")
         return code_path
 
-    async def create_and_run(self, req: AnalysisCreateRequest, user_id: int) -> AnalysisDetailDTO:
+    async def create_and_run(self, req: AnalysisCreateRequest, user_id: int, allow_temp: bool = False) -> AnalysisDetailDTO:
         sig_files = await self.sig_repo.find_by_ids(req.signature_file_ids)
         if not sig_files:
-            raise ValueError("No valid signature files found")
+            raise ValueError("未找到有效的特征文件")
 
-        code_path = self._validate_code_path(req.code_path)
+        code_path = self._validate_code_path(req.code_path, allow_temp=allow_temp)
 
         task = AnalysisTask(
             name=req.name,

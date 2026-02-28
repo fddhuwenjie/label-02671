@@ -81,9 +81,9 @@ async def create_analysis_with_upload(
             signature_file_ids=sig_ids,
         )
         
-        # 执行分析
+        # 执行分析（允许临时目录）
         service = AnalysisService(db)
-        result = await service.create_and_run(req, user_id)
+        result = await service.create_and_run(req, user_id, allow_temp=True)
         logger.info("Analysis created with uploaded files by user %d: %s", user_id, name)
         
         return ApiResponse(data=result)
