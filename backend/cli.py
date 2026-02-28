@@ -44,7 +44,8 @@ def parse_args():
     parser.add_argument(
         "-y", "--yara",
         required=True,
-        help="YARA特征文件路径（文件或目录）"
+        nargs="+",
+        help="YARA特征文件路径，支持多个文件或目录（如: -y file1.yar file2.yar 或 -y dir1/ dir2/）"
     )
     
     parser.add_argument(
@@ -101,17 +102,22 @@ def parse_args():
     return parser.parse_args()
 
 
-def collect_yara_files(yara_path: str) -> list[str]:
-    """收集YARA文件"""
-    path = Path(yara_path)
+def collect_yara_files(yara_paths: list[str]) -> list[str]:
+    """收集YARA文件，支持多个文件或目录路径"""
+    all_files = []
     
-    if path.is_file():
-        return [str(path)]
-    elif path.is_dir():
-        files = list(path.glob("**/*.yar")) + list(path.glob("**/*.yara"))
-        return [str(f) for f in files]
-    else:
-        raise FileNotFoundError(f"YARA路径不存在: {yara_path}")
+    for yara_path in yara_paths:
+        path = Path(yara_path)
+        
+        if path.is_file():
+            all_files.append(str(path))
+        elif path.is_dir():
+            files = list(path.glob("**/*.yar")) + list(path.glob("**/*.yara"))
+            all_files.extend([str(f) for f in files])
+        else:
+            raise FileNotFoundError(f"YARA路径不存在: {yara_path}")
+    
+    return all_files
 
 
 def run_analysis(args) -> dict:

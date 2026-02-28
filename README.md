@@ -2,7 +2,37 @@
 
 基于 YARA 特征文件，对开源代码进行密码学函数检测，自动生成密码资产清单（CBOM - Cryptographic Bill of Materials）。
 
-## How to Run
+## 快速开始
+
+本项目提供两种使用方式：
+
+### 方式一：命令行工具（轻量级，推荐）
+
+无需 Docker，仅需 Python 3.10+ 即可直接使用：
+
+```bash
+cd backend
+pip install -r requirements.txt
+
+# 分析代码
+python cli.py -y crypto.yar -c ./your_code -l python -o report.json
+```
+
+> 💡 CLI 是完全独立的 Python 程序，不依赖数据库或 Web 服务，适合集成到 CI/CD 流程中。
+
+### 方式二：Web 管理平台（全功能）
+
+提供可视化界面、用户管理、历史记录等完整功能：
+
+```bash
+docker-compose up --build -d
+```
+
+访问 http://localhost:8081 使用管理后台。
+
+---
+
+## How to Run (Docker)
 
 ### 环境要求
 - Docker 20.10+
@@ -80,14 +110,14 @@ pip install -r requirements.txt
 ### 命令行参数
 
 ```bash
-python cli.py --yara <yara_file> --code <code_path> --lang <language> [options]
+python cli.py --yara <yara_files...> --code <code_path> --lang <language> [options]
 ```
 
 | 参数 | 简写 | 必填 | 说明 |
 |------|------|------|------|
-| --yara | -y | ✅ | YARA特征文件路径（文件或目录） |
+| --yara | -y | ✅ | YARA特征文件路径，支持多个文件或目录 |
 | --code | -c | ✅ | 待分析的代码路径 |
-| --lang | -l | ✅ | 代码语言 (c/cpp/python/java/csharp/rust/perl) |
+| --lang | -l | ✅ | 代码语言 (c/c++/cpp/python/java/c#/csharp/rust/perl) |
 | --output | -o | ❌ | 输出报告文件路径（默认stdout） |
 | --threshold | -t | ❌ | 模糊匹配阈值 0-1（默认0.6） |
 | --summary | | ❌ | 仅输出摘要信息 |
@@ -96,8 +126,17 @@ python cli.py --yara <yara_file> --code <code_path> --lang <language> [options]
 ### CLI 示例
 
 ```bash
-# 分析Python代码
+# 分析Python代码（单个YARA文件）
 python cli.py -y signatures/crypto.yar -c ./src -l python
+
+# 使用多个YARA文件
+python cli.py -y mbedtls.yar openssl.yar botan.yar -c ./project -l c
+
+# 使用多个目录
+python cli.py -y ./sigs/crypto/ ./sigs/tls/ -c ./app -l java
+
+# 混合使用文件和目录
+python cli.py -y rules.yar ./more_rules/ -c ./code -l c++
 
 # 分析C代码并保存报告
 python cli.py -y rules.yar -c ./project -l c -o report.json
