@@ -1,4 +1,4 @@
-import { Form, Input, Button, message, Typography } from 'antd'
+import { Form, Input, Button, message } from 'antd'
 import { UserOutlined, LockOutlined, SafetyCertificateOutlined } from '@ant-design/icons'
 import { useNavigate } from 'react-router-dom'
 import { useState } from 'react'
@@ -45,9 +45,6 @@ export default function LoginPage() {
             </Button>
           </Form.Item>
         </Form>
-        <Typography.Text type="secondary" style={{ display: 'block', textAlign: 'center', fontSize: 12 }}>
-          管理员: admin / admin123 &nbsp;|&nbsp; 测试用户: testuser / user123
-        </Typography.Text>
       </div>
     </div>
   )
