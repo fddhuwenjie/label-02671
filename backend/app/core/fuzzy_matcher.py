@@ -14,6 +14,7 @@ logger = logging.getLogger(__name__)
 class MatchType(str, Enum):
     EXACT = "exact"
     PREFIX = "prefix"
+    LIBRARY_PREFIX = "library_prefix"  # 新增：库级别前缀匹配
     SUBSTRING = "substring"
     FUZZY = "fuzzy"
 
@@ -57,10 +58,12 @@ class FuzzyMatcher:
         for pattern in patterns:
             pattern_lower = pattern.lower()
 
+            # 1. 精确匹配
             if token_lower == pattern_lower:
                 results.append(self._make_partial(pattern, token, MatchType.EXACT, 1.0))
                 continue
 
+            # 2. 前缀匹配（完整前缀）
             if token_lower.startswith(pattern_lower) or pattern_lower.startswith(token_lower):
                 overlap = min(len(token_lower), len(pattern_lower))
                 max_len = max(len(token_lower), len(pattern_lower))
@@ -69,6 +72,16 @@ class FuzzyMatcher:
                     results.append(self._make_partial(pattern, token, MatchType.PREFIX, conf))
                     continue
 
+            # 3. 库级别前缀匹配（如 mbedtls_ssl_ 和 mbedtls_mpi_ 都属于 mbedtls_ 库）
+            lib_prefix = self._extract_library_prefix(pattern_lower)
+            token_lib_prefix = self._extract_library_prefix(token_lower)
+            if lib_prefix and token_lib_prefix and lib_prefix == token_lib_prefix:
+                # 同一库的不同模块，给予较高置信度
+                conf = 0.75
+                results.append(self._make_partial(pattern, token, MatchType.LIBRARY_PREFIX, conf))
+                continue
+
+            # 4. 模块前缀匹配（向后兼容）
             prefix = self._extract_prefix(pattern_lower)
             if prefix and len(prefix) >= 4 and token_lower.startswith(prefix):
                 conf = len(prefix) / max(len(token_lower), len(pattern_lower))
@@ -76,6 +89,7 @@ class FuzzyMatcher:
                 results.append(self._make_partial(pattern, token, MatchType.PREFIX, min(conf, 0.95)))
                 continue
 
+            # 5. 子串匹配
             if len(pattern_lower) >= 6 and pattern_lower in token_lower:
                 conf = len(pattern_lower) / len(token_lower)
                 if conf >= self.threshold:
@@ -88,6 +102,7 @@ class FuzzyMatcher:
                     results.append(self._make_partial(pattern, token, MatchType.SUBSTRING, conf))
                     continue
 
+            # 6. 模糊匹配（Levenshtein距离）
             if abs(len(token_lower) - len(pattern_lower)) < max(len(token_lower), len(pattern_lower)) * 0.4:
                 ratio = SequenceMatcher(None, token_lower, pattern_lower).ratio()
                 if ratio >= self.threshold:
@@ -122,8 +137,19 @@ class FuzzyMatcher:
 
         return results
 
+    def _extract_library_prefix(self, pattern: str) -> str:
+        """
+        Extract the library-level prefix (e.g., 'mbedtls_' from 'mbedtls_ssl_async_cancel_t').
+        This allows matching different modules within the same library.
+        Example: mbedtls_ssl_ and mbedtls_mpi_ both have library prefix 'mbedtls_'
+        """
+        parts = pattern.split("_")
+        if len(parts) >= 2:
+            return parts[0] + "_"
+        return ""
+
     def _extract_prefix(self, pattern: str) -> str:
-        """Extract the library/module prefix (e.g., 'mbedtls_ssl_' from 'mbedtls_ssl_async_cancel_t')."""
+        """Extract the module prefix (e.g., 'mbedtls_ssl_' from 'mbedtls_ssl_async_cancel_t')."""
         parts = pattern.split("_")
         if len(parts) >= 3:
             return "_".join(parts[:2]) + "_"

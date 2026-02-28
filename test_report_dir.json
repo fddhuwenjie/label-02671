@@ -1,0 +1,54 @@
+{
+  "cbom_version": "1.0",
+  "metadata": {
+    "tool": "CBOM Analyzer",
+    "tool_version": "1.0.0",
+    "timestamp": "2026-02-28T08:57:17.030950+00:00",
+    "target_path": "test_data",
+    "language": "python",
+    "signature_files": [
+      "test.yar"
+    ]
+  },
+  "summary": {
+    "total_files_scanned": 1,
+    "total_matches": 2,
+    "total_crypto_components": 1,
+    "risk_level": "info",
+    "scan_duration_seconds": 0.007
+  },
+  "components": [
+    {
+      "name": "secret",
+      "library_key": "secret",
+      "type": "unknown",
+      "version": "unknown",
+      "total_function_matches": 1,
+      "total_occurrences": 2,
+      "files_involved": 1,
+      "functions": [
+        {
+          "signature": "secret_function",
+          "match_type": "exact",
+          "best_confidence": 1.0,
+          "locations": [
+            {
+              "file": "test_code.py",
+              "line": 3,
+              "matched_text": "secret_function",
+              "confidence": 1.0,
+              "context": "secret_function()"
+            },
+            {
+              "file": "test_code.py",
+              "line": 4,
+              "matched_text": "secret_fun",
+              "confidence": 0.667,
+              "context": "secret_fun() # Similar enough?"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

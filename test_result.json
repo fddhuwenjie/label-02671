@@ -1,0 +1,47 @@
+{
+  "cbom_version": "1.0",
+  "metadata": {
+    "tool": "CBOM Analyzer",
+    "tool_version": "1.0.0",
+    "timestamp": "2026-02-28T10:10:19.600110+00:00",
+    "target_path": "../test_dir",
+    "language": "python",
+    "signature_files": [
+      "test.yar"
+    ]
+  },
+  "summary": {
+    "total_files_scanned": 1,
+    "total_matches": 1,
+    "total_crypto_components": 1,
+    "risk_level": "info",
+    "scan_duration_seconds": 0.001
+  },
+  "components": [
+    {
+      "name": "Mbed TLS",
+      "library_key": "mbedtls",
+      "type": "tls_library",
+      "version": "unknown",
+      "total_function_matches": 1,
+      "total_occurrences": 1,
+      "files_involved": 1,
+      "functions": [
+        {
+          "signature": "mbedtls_ssl_async_cancel_t",
+          "match_type": "fuzzy",
+          "best_confidence": 0.449,
+          "locations": [
+            {
+              "file": "test.py",
+              "line": 4,
+              "matched_text": "mbedtls_mpi_read_binary",
+              "confidence": 0.449,
+              "context": "mbedtls_mpi_read_binary()"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

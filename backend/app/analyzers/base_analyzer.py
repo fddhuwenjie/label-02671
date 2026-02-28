@@ -30,14 +30,34 @@ class BaseAnalyzer(ABC):
 
     def scan_directory(self, directory: str) -> list[tuple[str, list[tuple[str, int, str]]]]:
         """
-        Scan a directory for source files and extract tokens.
+        Scan a directory or single file for source files and extract tokens.
         Returns: list of (file_path, [(token, line_number, line_context), ...])
         """
         dir_path = Path(directory)
         if not dir_path.exists():
-            raise FileNotFoundError(f"Directory not found: {directory}")
+            raise FileNotFoundError(f"Path not found: {directory}")
 
         results = []
+        
+        # 支持单文件扫描
+        if dir_path.is_file():
+            # 检查文件扩展名是否匹配
+            if dir_path.suffix in self.file_extensions:
+                try:
+                    tokens = self.extract_tokens(str(dir_path))
+                    if tokens:
+                        results.append((str(dir_path), tokens))
+                except Exception as e:
+                    logger.warning("Failed to analyze %s: %s", dir_path, e)
+            else:
+                logger.warning(
+                    "File %s has extension %s, expected one of %s for %s analyzer",
+                    dir_path, dir_path.suffix, self.file_extensions, self.language_name
+                )
+            logger.info("Scanned 1 file: %s for %s", directory, self.language_name)
+            return results
+        
+        # 目录扫描
         for ext in self.file_extensions:
             for file_path in dir_path.rglob(f"*{ext}"):
                 if self._should_skip(file_path):
