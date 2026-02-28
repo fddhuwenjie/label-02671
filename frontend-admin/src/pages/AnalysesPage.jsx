@@ -61,8 +61,8 @@ export default function AnalysesPage() {
     },
     { title: '创建者', dataIndex: 'creator_name', width: 90 },
     {
-      title: '创建时间', dataIndex: 'created_at', width: 170,
-      render: (v) => dayjs(v).format('YYYY-MM-DD HH:mm:ss'),
+      title: '创建时间', dataIndex: 'created_at', width: 180,
+      render: (v) => <span style={{ whiteSpace: 'nowrap' }}>{dayjs(v).format('YYYY-MM-DD HH:mm:ss')}</span>,
     },
     {
       title: '操作', width: 100, align: 'center', fixed: 'right',

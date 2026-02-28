@@ -1,0 +1,103 @@
+{
+  "cbom_version": "1.0",
+  "metadata": {
+    "tool": "CBOM Analyzer",
+    "tool_version": "1.0.0",
+    "timestamp": "2026-02-28T07:50:15.028988+00:00",
+    "target_path": ".",
+    "language": "c",
+    "signature_files": [
+      "test.yar"
+    ]
+  },
+  "summary": {
+    "total_files_scanned": 1,
+    "total_matches": 7,
+    "total_crypto_components": 1,
+    "risk_level": "info",
+    "scan_duration_seconds": 0.149
+  },
+  "components": [
+    {
+      "name": "Mbed TLS",
+      "library_key": "mbedtls",
+      "type": "tls_library",
+      "version": "unknown",
+      "total_function_matches": 3,
+      "total_occurrences": 7,
+      "files_involved": 1,
+      "functions": [
+        {
+          "signature": "mbedtls_ssl_async_cancel_t",
+          "match_type": "exact",
+          "best_confidence": 1.0,
+          "locations": [
+            {
+              "file": "test_code.c",
+              "line": 5,
+              "matched_text": "mbedtls_ssl_async_cancel_t",
+              "confidence": 1.0,
+              "context": "void mbedtls_ssl_async_cancel_t(void) {"
+            },
+            {
+              "file": "test_code.c",
+              "line": 20,
+              "matched_text": "mbedtls_ssl_async_cancel_t",
+              "confidence": 1.0,
+              "context": "mbedtls_ssl_async_cancel_t();"
+            }
+          ]
+        },
+        {
+          "signature": "mbedtls_ssl_async_resume_t",
+          "match_type": "fuzzy",
+          "best_confidence": 0.809,
+          "locations": [
+            {
+              "file": "test_code.c",
+              "line": 5,
+              "matched_text": "mbedtls_ssl_async_cancel_t",
+              "confidence": 0.7,
+              "context": "void mbedtls_ssl_async_cancel_t(void) {"
+            },
+            {
+              "file": "test_code.c",
+              "line": 15,
+              "matched_text": "test_ssl_async_resume",
+              "confidence": 0.809,
+              "context": "void test_ssl_async_resume(void) {"
+            },
+            {
+              "file": "test_code.c",
+              "line": 20,
+              "matched_text": "mbedtls_ssl_async_cancel_t",
+              "confidence": 0.7,
+              "context": "mbedtls_ssl_async_cancel_t();"
+            }
+          ]
+        },
+        {
+          "signature": "mbedtls_ssl_cache_set_t",
+          "match_type": "prefix",
+          "best_confidence": 0.7,
+          "locations": [
+            {
+              "file": "test_code.c",
+              "line": 5,
+              "matched_text": "mbedtls_ssl_async_cancel_t",
+              "confidence": 0.7,
+              "context": "void mbedtls_ssl_async_cancel_t(void) {"
+            },
+            {
+              "file": "test_code.c",
+              "line": 20,
+              "matched_text": "mbedtls_ssl_async_cancel_t",
+              "confidence": 0.7,
+              "context": "mbedtls_ssl_async_cancel_t();"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -37,7 +37,7 @@ export default function DashboardPage() {
       <div className="page-header"><h2>仪表盘</h2></div>
       <Row gutter={[16, 16]}>
         {cards.map((card, i) => (
-          <Col xs={24} sm={12} md={8} lg={4} key={i}>
+          <Col xs={24} sm={12} md={8} lg={24/5} xl={24/5} style={{ flex: '1 1 20%', maxWidth: '20%' }} key={i}>
             <div className="stat-card">
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                 <div>

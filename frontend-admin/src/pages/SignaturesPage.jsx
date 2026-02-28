@@ -66,8 +66,8 @@ export default function SignaturesPage() {
     { title: '规则数', dataIndex: 'rule_count', width: 80, align: 'center' },
     { title: '函数数', dataIndex: 'function_count', width: 80, align: 'center' },
     {
-      title: '创建时间', dataIndex: 'created_at', width: 170,
-      render: (v) => dayjs(v).format('YYYY-MM-DD HH:mm:ss'),
+      title: '创建时间', dataIndex: 'created_at', width: 180,
+      render: (v) => <span style={{ whiteSpace: 'nowrap' }}>{dayjs(v).format('YYYY-MM-DD HH:mm:ss')}</span>,
     },
     {
       title: '操作', width: 100, align: 'center', fixed: 'right',
