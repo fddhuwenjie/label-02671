@@ -56,8 +56,8 @@ def parse_args():
     parser.add_argument(
         "-l", "--lang",
         required=True,
-        choices=["c", "cpp", "python", "java", "csharp", "rust", "perl"],
-        help="代码语言类型"
+        choices=["c", "cpp", "c++", "python", "java", "csharp", "c#", "rust", "perl"],
+        help="代码语言类型（c++/c#也可写作cpp/csharp）"
     )
     
     parser.add_argument(
@@ -118,6 +118,13 @@ def run_analysis(args) -> dict:
     """执行分析"""
     start_time = time.time()
     
+    # 语言别名映射（支持 c++/c# 作为参数值）
+    lang_aliases = {
+        "c++": "cpp",
+        "c#": "csharp",
+    }
+    lang = lang_aliases.get(args.lang, args.lang)
+    
     # 1. 收集并解析YARA文件
     yara_files = collect_yara_files(args.yara)
     if not yara_files:
@@ -150,9 +157,9 @@ def run_analysis(args) -> dict:
         raise FileNotFoundError(f"代码路径不存在: {args.code}")
     
     # 3. 获取语言分析器并扫描代码
-    analyzer = get_analyzer(args.lang)
+    analyzer = get_analyzer(lang)
     if args.verbose:
-        print(f"[INFO] 使用 {args.lang} 分析器扫描代码...", file=sys.stderr)
+        print(f"[INFO] 使用 {lang} 分析器扫描代码...", file=sys.stderr)
     
     file_tokens = analyzer.scan_directory(str(code_path))
     
@@ -182,7 +189,7 @@ def run_analysis(args) -> dict:
     report = cbom_gen.generate(
         matches=all_matches,
         target_path=str(code_path),
-        language=args.lang,
+        language=lang,
         signature_files=sig_file_names,
         total_files_scanned=len(file_tokens),
         scan_duration=scan_duration,
