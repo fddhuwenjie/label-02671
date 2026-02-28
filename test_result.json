@@ -3,19 +3,19 @@
   "metadata": {
     "tool": "CBOM Analyzer",
     "tool_version": "1.0.0",
-    "timestamp": "2026-02-28T10:24:45.549888+00:00",
-    "target_path": "../test_code.c",
+    "timestamp": "2026-02-28T11:53:49.008574+00:00",
+    "target_path": "/Users/huwenjie/项目/2671/test_dir",
     "language": "c",
     "signature_files": [
-      "test_rules.yar"
+      "test.yar"
     ]
   },
   "summary": {
     "total_files_scanned": 1,
-    "total_matches": 12,
+    "total_matches": 2,
     "total_crypto_components": 1,
-    "risk_level": "low",
-    "scan_duration_seconds": 0.002
+    "risk_level": "info",
+    "scan_duration_seconds": 0.004
   },
   "components": [
     {
@@ -23,112 +23,28 @@
       "library_key": "mbedtls",
       "type": "tls_library",
       "version": "unknown",
-      "total_function_matches": 3,
-      "total_occurrences": 12,
+      "total_function_matches": 1,
+      "total_occurrences": 2,
       "files_involved": 1,
       "functions": [
         {
-          "signature": "mbedtls_ssl_async_cancel_t",
+          "signature": "mbedtls_ssl_init",
           "match_type": "exact",
           "best_confidence": 1.0,
           "locations": [
             {
-              "file": ".",
-              "line": 3,
-              "matched_text": "mbedtls_ssl_async_cancel_t",
+              "file": "test.c",
+              "line": 5,
+              "matched_text": "mbedtls_ssl_init",
               "confidence": 1.0,
-              "context": "void mbedtls_ssl_async_cancel_t() {"
+              "context": "mbedtls_ssl_init();"
             },
             {
-              "file": ".",
-              "line": 7,
-              "matched_text": "mbedtls_mpi_async_cancel_t",
+              "file": "test.c",
+              "line": 6,
+              "matched_text": "mbedtls_mpi_init",
               "confidence": 0.75,
-              "context": "void mbedtls_mpi_async_cancel_t() {"
-            },
-            {
-              "file": ".",
-              "line": 12,
-              "matched_text": "mbedtls_ssl_async_cancel_t",
-              "confidence": 1.0,
-              "context": "mbedtls_ssl_async_cancel_t();"
-            },
-            {
-              "file": ".",
-              "line": 13,
-              "matched_text": "mbedtls_mpi_async_cancel_t",
-              "confidence": 0.75,
-              "context": "mbedtls_mpi_async_cancel_t();"
-            }
-          ]
-        },
-        {
-          "signature": "mbedtls_ssl_async_resume_t",
-          "match_type": "library_prefix",
-          "best_confidence": 0.75,
-          "locations": [
-            {
-              "file": ".",
-              "line": 3,
-              "matched_text": "mbedtls_ssl_async_cancel_t",
-              "confidence": 0.75,
-              "context": "void mbedtls_ssl_async_cancel_t() {"
-            },
-            {
-              "file": ".",
-              "line": 7,
-              "matched_text": "mbedtls_mpi_async_cancel_t",
-              "confidence": 0.75,
-              "context": "void mbedtls_mpi_async_cancel_t() {"
-            },
-            {
-              "file": ".",
-              "line": 12,
-              "matched_text": "mbedtls_ssl_async_cancel_t",
-              "confidence": 0.75,
-              "context": "mbedtls_ssl_async_cancel_t();"
-            },
-            {
-              "file": ".",
-              "line": 13,
-              "matched_text": "mbedtls_mpi_async_cancel_t",
-              "confidence": 0.75,
-              "context": "mbedtls_mpi_async_cancel_t();"
-            }
-          ]
-        },
-        {
-          "signature": "mbedtls_ssl_cache_set_t",
-          "match_type": "library_prefix",
-          "best_confidence": 0.75,
-          "locations": [
-            {
-              "file": ".",
-              "line": 3,
-              "matched_text": "mbedtls_ssl_async_cancel_t",
-              "confidence": 0.75,
-              "context": "void mbedtls_ssl_async_cancel_t() {"
-            },
-            {
-              "file": ".",
-              "line": 7,
-              "matched_text": "mbedtls_mpi_async_cancel_t",
-              "confidence": 0.75,
-              "context": "void mbedtls_mpi_async_cancel_t() {"
-            },
-            {
-              "file": ".",
-              "line": 12,
-              "matched_text": "mbedtls_ssl_async_cancel_t",
-              "confidence": 0.75,
-              "context": "mbedtls_ssl_async_cancel_t();"
-            },
-            {
-              "file": ".",
-              "line": 13,
-              "matched_text": "mbedtls_mpi_async_cancel_t",
-              "confidence": 0.75,
-              "context": "mbedtls_mpi_async_cancel_t();"
+              "context": "mbedtls_mpi_init(); // Should be fuzzy matched if rule allows or library prefix matches"
             }
           ]
         }

@@ -32,6 +32,40 @@ docker-compose down
 docker-compose down -v
 ```
 
+## 自动化测试
+
+项目包含完整的单元测试套件，使用 pytest 框架。
+
+### 运行测试
+
+```bash
+cd backend
+
+# 安装测试依赖
+pip install pytest pytest-asyncio
+
+# 运行所有测试
+pytest
+
+# 运行测试并显示覆盖率
+pytest --cov=app --cov-report=html
+
+# 运行特定测试文件
+pytest tests/test_yara_parser.py -v
+
+# 运行特定测试类
+pytest tests/test_analyzers.py::TestCAnalyzer -v
+```
+
+### 测试覆盖范围
+
+| 测试模块 | 覆盖内容 |
+|----------|----------|
+| test_yara_parser.py | YARA规则解析、meta字段提取、多规则处理 |
+| test_fuzzy_matcher.py | 精确匹配、模糊匹配、阈值边界、库前缀匹配 |
+| test_analyzers.py | C/Python/Java分析器、token提取、文件扫描 |
+| test_cbom_generator.py | CBOM报告生成、组件分组、元数据格式 |
+
 ## 命令行使用 (CLI)
 
 除了 Web 界面，还支持通过命令行直接进行代码分析：
@@ -160,6 +194,22 @@ python cli.py -y crypto.yar -c ./code -l rust --threshold 0.7
 - **模糊匹配**: 基于 SequenceMatcher 的编辑距离相似度
 
 #### 支持的 YARA 特征格式
+
+> ⚠️ **注意**：本项目使用自定义的正则解析器（`yara_parser.py`）而非 `yara-python` 库，以避免 C 依赖并简化部署。
+> 
+> **支持的特性**：
+> - 标准 `rule` 定义语法
+> - `meta` 段：library、version、function、description 等字段
+> - `strings` 段：字符串变量定义（`$var = "string"`）
+> - `condition` 段：基本条件表达式
+> 
+> **不支持的特性**（如需完整 YARA 支持，请集成 `yara-python` 库）：
+> - 十六进制字符串（`$hex = { E2 34 A1 }`）
+> - 正则表达式字符串（`$re = /regex/`）
+> - 复杂条件表达式（`any of them`、`#var > 5`）
+> - `include` 指令
+> - 模块导入（`import "pe"`）
+
 ```
 rule Func_embedssl
 {
