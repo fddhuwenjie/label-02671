@@ -59,6 +59,10 @@ export const analysisApi = {
   list: (page = 1, pageSize = 20) => client.get('/analyses', { params: { page, page_size: pageSize } }),
   get: (id) => client.get(`/analyses/${id}`),
   create: (data) => client.post('/analyses', data),
+  createWithFiles: (formData) => client.post('/analyses/upload', formData, { 
+    headers: { 'Content-Type': 'multipart/form-data' },
+    timeout: 300000, // 5分钟超时，文件上传可能较慢
+  }),
   getReport: (id) => client.get(`/analyses/${id}/report`),
   delete: (id) => client.delete(`/analyses/${id}`),
 }

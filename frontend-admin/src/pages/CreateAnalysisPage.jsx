@@ -1,8 +1,10 @@
-import { Form, Input, Select, Button, message, Spin, Divider } from 'antd'
-import { ArrowLeftOutlined, ExperimentOutlined } from '@ant-design/icons'
+import { Form, Input, Select, Button, message, Spin, Divider, Upload } from 'antd'
+import { ArrowLeftOutlined, ExperimentOutlined, UploadOutlined, InboxOutlined } from '@ant-design/icons'
 import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { signatureApi, analysisApi } from '../api/client'
+
+const { Dragger } = Upload
 
 const LANGUAGES = [
   { label: 'C', value: 'c' },
@@ -14,12 +16,28 @@ const LANGUAGES = [
   { label: 'Perl', value: 'perl' },
 ]
 
-// 测试数据
-const TEST_DATA = {
-  name: '测试分析任务 - MbedTLS扫描',
-  language: 'c',
-  code_path: '/app/test_code',
+// 测试代码示例
+const TEST_CODE = `// 测试代码 - 包含密码学函数调用
+#include <stdio.h>
+
+void test_crypto() {
+    // mbedtls 函数
+    mbedtls_ssl_init(NULL);
+    mbedtls_ssl_handshake(NULL);
+    mbedtls_aes_init(NULL);
+    mbedtls_sha256_init(NULL);
+    
+    // OpenSSL 函数
+    EVP_CIPHER_CTX_new();
+    RSA_new();
+    SHA256_Init(NULL);
 }
+
+int main() {
+    test_crypto();
+    return 0;
+}
+`
 
 export default function CreateAnalysisPage() {
   const navigate = useNavigate()
@@ -27,6 +45,7 @@ export default function CreateAnalysisPage() {
   const [loading, setLoading] = useState(false)
   const [sigFiles, setSigFiles] = useState([])
   const [sigLoading, setSigLoading] = useState(true)
+  const [fileList, setFileList] = useState([])
 
   useEffect(() => {
     signatureApi.list(1, 100)
@@ -35,9 +54,25 @@ export default function CreateAnalysisPage() {
   }, [])
 
   const onFinish = async (values) => {
+    if (fileList.length === 0) {
+      message.error('请上传代码文件')
+      return
+    }
+    
     setLoading(true)
     try {
-      const res = await analysisApi.create(values)
+      // 使用 FormData 上传文件
+      const formData = new FormData()
+      formData.append('name', values.name)
+      formData.append('language', values.language)
+      formData.append('signature_file_ids', JSON.stringify(values.signature_file_ids))
+      
+      // 添加所有文件
+      fileList.forEach((file) => {
+        formData.append('files', file.originFileObj || file)
+      })
+      
+      const res = await analysisApi.createWithFiles(formData)
       message.success('分析任务创建成功')
       navigate(`/analyses/${res.data.task.id}`)
     } catch {
@@ -50,10 +85,36 @@ export default function CreateAnalysisPage() {
   // 填充测试数据
   const fillTestData = () => {
     form.setFieldsValue({
-      ...TEST_DATA,
+      name: '测试分析任务 - MbedTLS扫描',
+      language: 'c',
       signature_file_ids: sigFiles.length > 0 ? [sigFiles[0].id] : [],
     })
-    message.info('已填充测试数据')
+    
+    // 创建测试文件
+    const testFile = new File([TEST_CODE], 'test_crypto.c', { type: 'text/plain' })
+    setFileList([{
+      uid: '-1',
+      name: 'test_crypto.c',
+      status: 'done',
+      originFileObj: testFile,
+    }])
+    
+    message.info('已填充测试数据和测试代码文件')
+  }
+
+  const uploadProps = {
+    multiple: true,
+    fileList,
+    beforeUpload: (file) => {
+      // 不自动上传，手动控制
+      return false
+    },
+    onChange: ({ fileList: newFileList }) => {
+      setFileList(newFileList)
+    },
+    onRemove: (file) => {
+      setFileList(fileList.filter(f => f.uid !== file.uid))
+    },
   }
 
   return (
@@ -77,12 +138,17 @@ export default function CreateAnalysisPage() {
             </Form.Item>
 
             <Form.Item
-              name="code_path"
-              label="代码路径"
-              rules={[{ required: true, message: '请输入代码路径' }]}
-              extra="容器内的绝对路径，例如 /app/scans/my-project"
+              label="代码文件"
+              required
+              extra="支持上传单个或多个源代码文件（.c, .cpp, .py, .java 等）"
             >
-              <Input placeholder="/app/scans/my-project" />
+              <Dragger {...uploadProps}>
+                <p className="ant-upload-drag-icon">
+                  <InboxOutlined />
+                </p>
+                <p className="ant-upload-text">点击或拖拽文件到此区域上传</p>
+                <p className="ant-upload-hint">支持单个或批量上传代码文件</p>
+              </Dragger>
             </Form.Item>
 
             <Form.Item
@@ -106,7 +172,7 @@ export default function CreateAnalysisPage() {
               </Button>
             </Form.Item>
 
-            <Divider style={{ margin: '16px 0' }}>或</Divider>
+            <Divider style={{ margin: '16px 0' }}>快速测试</Divider>
 
             <Button 
               icon={<ExperimentOutlined />} 
@@ -117,7 +183,7 @@ export default function CreateAnalysisPage() {
               填充测试数据
             </Button>
             <p style={{ textAlign: 'center', color: '#999', fontSize: 12, margin: 0 }}>
-              点击上方按钮快速填充测试数据进行体验
+              点击上方按钮自动填充测试数据和示例代码文件
             </p>
           </Form>
         )}
