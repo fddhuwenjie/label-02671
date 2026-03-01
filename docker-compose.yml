@@ -3,10 +3,7 @@ services:
     image: postgres:16-alpine
     container_name: cbom-db
     restart: unless-stopped
-    environment:
-      POSTGRES_DB: cbom_db
-      POSTGRES_USER: cbom_user
-      POSTGRES_PASSWORD: cbom_pass_2024
+    env_file: .env.docker
     ports:
       - "5432:5432"
     volumes:
@@ -24,9 +21,8 @@ services:
       dockerfile: Dockerfile
     container_name: cbom-backend
     restart: unless-stopped
+    env_file: .env.docker
     environment:
-      DATABASE_URL: postgresql+asyncpg://cbom_user:cbom_pass_2024@db:5432/cbom_db
-      SECRET_KEY: cbom-production-secret-key-2024
       CORS_ORIGINS: "http://localhost:8081"
       UPLOAD_DIR: /app/uploads
       CODE_SCAN_DIR: /app/scans

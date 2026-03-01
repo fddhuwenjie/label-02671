@@ -2,37 +2,7 @@
 
 基于 YARA 特征文件，对开源代码进行密码学函数检测，自动生成密码资产清单（CBOM - Cryptographic Bill of Materials）。
 
-## 快速开始
-
-本项目提供两种使用方式：
-
-### 方式一：命令行工具（轻量级，推荐）
-
-无需 Docker，仅需 Python 3.10+ 即可直接使用：
-
-```bash
-cd backend
-pip install -r requirements.txt
-
-# 分析代码
-python cli.py -y crypto.yar -c ./your_code -l python -o report.json
-```
-
-> 💡 CLI 是完全独立的 Python 程序，不依赖数据库或 Web 服务，适合集成到 CI/CD 流程中。
-
-### 方式二：Web 管理平台（全功能）
-
-提供可视化界面、用户管理、历史记录等完整功能：
-
-```bash
-docker-compose up --build -d
-```
-
-访问 http://localhost:8081 使用管理后台。
-
----
-
-## How to Run (Docker)
+## How to Run
 
 ### 环境要求
 - Docker 20.10+
@@ -50,123 +20,27 @@ docker-compose up --build -d
 - **API文档**: http://localhost:8000/docs
 - **数据库**: PostgreSQL @ localhost:5432
 
-### 停止服务
+### 停止 / 清理
 
 ```bash
-docker-compose down
+docker-compose down          # 停止
+docker-compose down -v       # 停止并删除数据卷
 ```
 
-### 清理数据
-
-```bash
-docker-compose down -v
-```
-
-## 自动化测试
-
-项目包含完整的单元测试套件，使用 pytest 框架。
-
-### 运行测试
-
-```bash
-cd backend
-
-# 安装测试依赖
-pip install pytest pytest-asyncio
-
-# 运行所有测试
-pytest
-
-# 运行测试并显示覆盖率
-pytest --cov=app --cov-report=html
-
-# 运行特定测试文件
-pytest tests/test_yara_parser.py -v
-
-# 运行特定测试类
-pytest tests/test_analyzers.py::TestCAnalyzer -v
-```
-
-### 测试覆盖范围
-
-| 测试模块 | 覆盖内容 |
-|----------|----------|
-| test_yara_parser.py | YARA规则解析、meta字段提取、多规则处理 |
-| test_fuzzy_matcher.py | 精确匹配、模糊匹配、阈值边界、库前缀匹配 |
-| test_analyzers.py | C/Python/Java分析器、token提取、文件扫描 |
-| test_cbom_generator.py | CBOM报告生成、组件分组、元数据格式 |
-
-## 命令行使用 (CLI)
-
-除了 Web 界面，还支持通过命令行直接进行代码分析：
-
-### 安装依赖
+### 方式二：命令行工具（无需 Docker）
 
 ```bash
 cd backend
 pip install -r requirements.txt
+python cli.py -y crypto.yar -c ./your_code -l python -o report.json
 ```
 
-### 命令行参数
+### 运行单元测试
 
 ```bash
-python cli.py --yara <yara_files...> --code <code_path> --lang <language> [options]
-```
-
-| 参数 | 简写 | 必填 | 说明 |
-|------|------|------|------|
-| --yara | -y | ✅ | YARA特征文件路径，支持多个文件或目录 |
-| --code | -c | ✅ | 待分析的代码路径 |
-| --lang | -l | ✅ | 代码语言 (c/c++/cpp/python/java/c#/csharp/rust/perl) |
-| --output | -o | ❌ | 输出报告文件路径（默认stdout） |
-| --threshold | -t | ❌ | 模糊匹配阈值 0-1（默认0.6） |
-| --summary | | ❌ | 仅输出摘要信息 |
-| --verbose | -v | ❌ | 显示详细日志 |
-
-### CLI 示例
-
-```bash
-# 分析Python代码（单个YARA文件）
-python cli.py -y signatures/crypto.yar -c ./src -l python
-
-# 使用多个YARA文件
-python cli.py -y mbedtls.yar openssl.yar botan.yar -c ./project -l c
-
-# 使用多个目录
-python cli.py -y ./sigs/crypto/ ./sigs/tls/ -c ./app -l java
-
-# 混合使用文件和目录
-python cli.py -y rules.yar ./more_rules/ -c ./code -l c++
-
-# 分析C代码并保存报告
-python cli.py -y rules.yar -c ./project -l c -o report.json
-
-# 显示摘要信息
-python cli.py -y sigs/ -c ./app -l java --summary -v
-
-# 调整匹配阈值
-python cli.py -y crypto.yar -c ./code -l rust --threshold 0.7
-```
-
-### 输出示例
-
-```json
-{
-  "metadata": {
-    "tool": "CBOM Analyzer",
-    "version": "1.0.0",
-    "target": "./src",
-    "language": "python"
-  },
-  "summary": {
-    "total_files_scanned": 15,
-    "total_matches": 8,
-    "total_components": 3,
-    "risk_level": "medium",
-    "scan_duration": 1.23
-  },
-  "components": [...]
-}
+cd backend
+pip install -r requirements.txt
+pytest -v
 ```
 
 ## Services
@@ -177,10 +51,19 @@ python cli.py -y crypto.yar -c ./code -l rust --threshold 0.7
 | backend | Python 3.12 + FastAPI + SQLAlchemy | 8000 | 后端API |
 | db | PostgreSQL 16 | 5432 | 数据库 |
 
-### 数据库配置
-- 数据库名: `cbom_db`
-- 用户名: `cbom_user`
-- 密码: `cbom_pass_2024`
+### 环境配置
+
+所有敏感配置通过 `.env.docker` 文件管理（已提供默认值，可自行修改）：
+
+| 变量 | 默认值 | 说明 |
+|------|--------|------|
+| `POSTGRES_DB` | cbom_db | 数据库名 |
+| `POSTGRES_USER` | cbom_user | 数据库用户名 |
+| `POSTGRES_PASSWORD` | cbom_pass_2024 | 数据库密码 |
+| `DATABASE_URL` | postgresql+asyncpg://... | 后端数据库连接串 |
+| `SECRET_KEY` | (随机值) | JWT 签名密钥 |
+
+> **生产部署**：将 `.env.docker` 中的密码和 SECRET_KEY 替换为随机强密码，或使用 Docker secrets。
 
 ## 测试账号
 
@@ -210,6 +93,7 @@ python cli.py -y crypto.yar -c ./code -l rust --threshold 0.7
 | 文件上传 | 仅允许 `.yar` / `.yara` 扩展名，50MB 大小限制 |
 | 路径穿越防护 | `code_path` 规范化后必须位于 `/app/scans` 目录下 |
 | 权限控制 | 管理员专属接口返回 403，普通用户不可越权 |
+| 敏感配置 | 密码、密钥通过环境变量注入，不硬编码在代码中 |
 | 全局异常处理 | `GlobalExceptionHandler` 统一 API 响应格式 |
 
 ### 权限矩阵
@@ -224,48 +108,47 @@ python cli.py -y crypto.yar -c ./code -l rust --threshold 0.7
 | 删除分析任务 | Yes | No |
 | 用户管理（CRUD） | Yes | No |
 
+### 自动化测试
+
+项目包含完整的单元测试套件，使用 pytest 框架，所有测试与实现 API 严格对齐：
+
+| 测试模块 | 覆盖内容 |
+|----------|----------|
+| `test_yara_parser.py` | `parse_content`/`parse_file` → `YaraRule` 数据类、meta 字段、多规则、容错 |
+| `test_fuzzy_matcher.py` | `match_token`/`match_tokens_in_file`、精确/前缀/库前缀/子串/模糊匹配、阈值 |
+| `test_analyzers.py` | `extract_tokens(file_path)` → `(token, line, context)`、`scan_directory`、所有 6 种语言 |
+| `test_cbom_generator.py` | `generate()` → 报告结构、`total_crypto_components` 字段、组件聚合、风险评估 |
+| `test_cli.py` | 端到端 CLI：JSON 输出、`--summary`、`-o` 文件、`--verbose`、错误码 |
+
 ### 核心特性
 
 #### 模糊匹配策略
 - **精确匹配**: 函数名完全一致，置信度 100%
 - **前缀匹配**: 基于库前缀匹配（如 `mbedtls_ssl_` 前缀），自动关联同库变体
+- **库级别前缀**: `mbedtls_ssl_xxx` 与 `mbedtls_mpi_xxx` 通过共享 `mbedtls_` 前缀关联
 - **子串匹配**: 特征串在代码标识符中出现
 - **模糊匹配**: 基于 SequenceMatcher 的编辑距离相似度
-
-#### 支持的 YARA 特征格式
-
-> ⚠️ **注意**：本项目使用自定义的正则解析器（`yara_parser.py`）而非 `yara-python` 库，以避免 C 依赖并简化部署。
-> 
-> **支持的特性**：
-> - 标准 `rule` 定义语法
-> - `meta` 段：library、version、function、description 等字段
-> - `strings` 段：字符串变量定义（`$var = "string"`）
-> - `condition` 段：基本条件表达式
-> 
-> **不支持的特性**（如需完整 YARA 支持，请集成 `yara-python` 库）：
-> - 十六进制字符串（`$hex = { E2 34 A1 }`）
-> - 正则表达式字符串（`$re = /regex/`）
-> - 复杂条件表达式（`any of them`、`#var > 5`）
-> - `include` 指令
-> - 模块导入（`import "pe"`）
-
-```
-rule Func_embedssl
-{
-    meta:
-        description = "Functions extracted from embedssl.h"
-        total_functions = 93
-
-    strings:
-        $func002 = "mbedtls_ssl_async_cancel_t"
-        $func003 = "mbedtls_ssl_async_resume_t"
-}
-```
 
 #### 可扩展架构
 - 语言分析器采用插件式架构，每种语言一个独立文件
 - 新增语言支持只需实现 `BaseAnalyzer` 接口并注册到 `ANALYZER_MAP`
 - 已实现: C/C++, Python, Java, C#, Rust, Perl
+
+### 命令行使用 (CLI)
+
+```bash
+python cli.py --yara <yara_files...> --code <code_path> --lang <language> [options]
+```
+
+| 参数 | 简写 | 必填 | 说明 |
+|------|------|------|------|
+| --yara | -y | Yes | YARA特征文件路径，支持多个文件或目录 |
+| --code | -c | Yes | 待分析的代码路径 |
+| --lang | -l | Yes | 代码语言 (c/c++/cpp/python/java/c#/csharp/rust/perl) |
+| --output | -o | No | 输出报告文件路径（默认stdout） |
+| --threshold | -t | No | 模糊匹配阈值 0-1（默认0.6） |
+| --summary | | No | 仅输出摘要信息 |
+| --verbose | -v | No | 详细日志（通过 logging 模块输出到 stderr） |
 
 ### 项目结构
 
@@ -280,6 +163,8 @@ rule Func_embedssl
 │   │   ├── repositories/      # 数据访问层
 │   │   ├── schemas/           # DTO 数据传输对象
 │   │   └── services/          # 业务逻辑层
+│   ├── tests/                 # 单元测试套件
+│   ├── cli.py                 # 独立命令行工具
 │   ├── Dockerfile
 │   └── requirements.txt
 ├── frontend-admin/            # React 管理后台
@@ -291,6 +176,7 @@ rule Func_embedssl
 │   └── nginx.conf
 ├── db/
 │   └── init.sql               # 数据库初始化脚本
+├── .env.docker                # Docker 环境变量（密码/密钥）
 ├── docker-compose.yml
 └── README.md
 ```

@@ -17,10 +17,15 @@ from app.controllers.analysis_controller import router as analysis_router
 from app.controllers.dashboard_controller import router as dashboard_router
 from app.controllers.user_controller import router as user_router
 
+LOG_LEVEL = logging.DEBUG if settings.DEBUG else logging.INFO
 logging.basicConfig(
-    level=logging.INFO,
-    format="%(asctime)s [%(levelname)s] %(name)s: %(message)s",
+    level=LOG_LEVEL,
+    format="%(asctime)s [%(levelname)-7s] %(name)s: %(message)s",
+    datefmt="%Y-%m-%d %H:%M:%S",
 )
+logging.getLogger("uvicorn.access").setLevel(logging.WARNING)
+logging.getLogger("sqlalchemy.engine").setLevel(logging.WARNING)
+
 logger = logging.getLogger(__name__)
 
 

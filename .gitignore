@@ -9,6 +9,8 @@ build/
 .venv/
 venv/
 .env
+!.env.docker
+!.env.example
 *.pyc
 .pytest_cache/
 .mypy_cache/

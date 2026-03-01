@@ -7,13 +7,9 @@ class Settings(BaseSettings):
     APP_VERSION: str = "1.0.0"
     DEBUG: bool = os.getenv("DEBUG", "false").lower() == "true"
 
-    DATABASE_URL: str = os.getenv(
-        "DATABASE_URL",
-        "postgresql+asyncpg://cbom_user:cbom_pass_2024@localhost:5432/cbom_db",
-    )
-
-    SECRET_KEY: str = os.getenv("SECRET_KEY", "cbom-secret-key-change-in-production")
-    ACCESS_TOKEN_EXPIRE_MINUTES: int = 60 * 2
+    DATABASE_URL: str = os.getenv("DATABASE_URL", "")
+    SECRET_KEY: str = os.getenv("SECRET_KEY", "")
+    ACCESS_TOKEN_EXPIRE_MINUTES: int = int(os.getenv("ACCESS_TOKEN_EXPIRE_MINUTES", "120"))
 
     CORS_ORIGINS: str = os.getenv("CORS_ORIGINS", "http://localhost:8081,http://localhost:5173")
 
