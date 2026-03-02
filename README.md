@@ -32,6 +32,11 @@ docker-compose down -v       # 停止并删除数据卷
 ```bash
 cd backend
 pip install -r requirements.txt
+
+# 使用项目自带的测试样例进行分析
+python cli.py -y ../test/test_rules.yar -c ../test/ -l python -o report.json
+
+# 或指定自己的代码和特征文件
 python cli.py -y crypto.yar -c ./your_code -l python -o report.json
 ```
 
@@ -181,6 +186,11 @@ python cli.py --yara <yara_files...> --code <code_path> --lang <language> [optio
 │   │   └── pages/             # 页面组件
 │   ├── Dockerfile
 │   └── nginx.conf
+├── test/                      # 测试用样例文件
+│   ├── test.yar               # 示例 YARA 特征文件
+│   ├── test_rules.yar         # 示例 YARA 规则
+│   ├── test_code.py           # 示例 Python 待分析代码
+│   └── test_match.py          # 模糊匹配验证用代码
 ├── db/
 │   └── init.sql               # 数据库初始化脚本
 ├── .env.docker                # Docker 环境变量（密码/密钥）
