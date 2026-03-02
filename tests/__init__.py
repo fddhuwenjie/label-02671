@@ -1,1 +1,0 @@
-# CBOM Analyzer Tests

@@ -53,24 +53,30 @@ pytest -v
 
 ### 环境配置
 
-所有敏感配置通过 `.env.docker` 文件管理（已提供默认值，可自行修改）：
+所有敏感配置通过 `.env.docker` 文件注入（不硬编码在代码中）：
 
-| 变量 | 默认值 | 说明 |
-|------|--------|------|
-| `POSTGRES_DB` | cbom_db | 数据库名 |
-| `POSTGRES_USER` | cbom_user | 数据库用户名 |
-| `POSTGRES_PASSWORD` | cbom_pass_2024 | 数据库密码 |
-| `DATABASE_URL` | postgresql+asyncpg://... | 后端数据库连接串 |
-| `SECRET_KEY` | (随机值) | JWT 签名密钥 |
+| 变量 | 说明 |
+|------|------|
+| `POSTGRES_DB` | 数据库名 |
+| `POSTGRES_USER` | 数据库用户名 |
+| `POSTGRES_PASSWORD` | 数据库密码 |
+| `DATABASE_URL` | 后端数据库连接串 |
+| `SECRET_KEY` | JWT 签名密钥 |
 
-> **生产部署**：将 `.env.docker` 中的密码和 SECRET_KEY 替换为随机强密码，或使用 Docker secrets。
+> **安全提示**：`.env.docker` 内含开发默认值仅用于本地演示。生产部署前 **必须** 替换所有密码和 `SECRET_KEY` 为强随机值，或使用 Docker secrets / 密钥管理服务。
+>
+> 生成随机密钥：`python -c "import secrets; print(secrets.token_urlsafe(64))"`
 
 ## 测试账号
+
+系统首次启动时自动创建以下测试账号：
 
 | 角色 | 用户名 | 密码 | 权限说明 |
 |------|--------|------|----------|
 | 管理员 | admin | admin123 | 全部权限：用户管理、特征文件上传/删除、分析任务管理 |
 | 普通用户 | testuser | user123 | 查看特征文件、创建/查看分析任务 |
+
+> **注意**：以上为开发测试凭据，生产环境应在首次登录后立即修改密码。
 
 ## 题目内容
 
@@ -149,6 +155,7 @@ python cli.py --yara <yara_files...> --code <code_path> --lang <language> [optio
 | --threshold | -t | No | 模糊匹配阈值 0-1（默认0.6） |
 | --summary | | No | 仅输出摘要信息 |
 | --verbose | -v | No | 详细日志（通过 logging 模块输出到 stderr） |
+| --version | | No | 显示版本号并退出 |
 
 ### 项目结构
 
@@ -177,6 +184,7 @@ python cli.py --yara <yara_files...> --code <code_path> --lang <language> [optio
 ├── db/
 │   └── init.sql               # 数据库初始化脚本
 ├── .env.docker                # Docker 环境变量（密码/密钥）
+├── .gitignore
 ├── docker-compose.yml
 └── README.md
 ```
@@ -194,6 +202,7 @@ python cli.py --yara <yara_files...> --code <code_path> --lang <language> [optio
 | DELETE | /api/signatures/:id | Admin | 删除特征文件 |
 | GET | /api/analyses | Auth | 分析任务列表 |
 | POST | /api/analyses | Auth | 创建分析任务 |
+| POST | /api/analyses/upload | Auth | 上传文件并创建分析任务 |
 | GET | /api/analyses/:id | Auth | 分析任务详情 |
 | GET | /api/analyses/:id/report | Auth | 获取 CBOM 报告 |
 | DELETE | /api/analyses/:id | Admin | 删除分析任务 |
